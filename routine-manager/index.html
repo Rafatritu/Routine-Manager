@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoutineOS — Gerenciador de Rotina</title>
+  <meta name="description" content="Aplicativo completo de gerenciamento de rotina diária com foco em disciplina, produtividade e acompanhamento de hábitos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-header" id="main-header">
+      <div class="header-left">
+        <div class="logo">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect width="28" height="28" rx="8" fill="url(#logoGrad)"/>
+            <path d="M7 14h4l3-6 3 8 3-4 1 2h2" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28">
+                <stop stop-color="#6366f1"/>
+                <stop offset="1" stop-color="#8b5cf6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="logo-text">RoutineOS</span>
+        </div>
+      </div>
+      <nav class="header-nav" id="main-nav">
+        <button class="nav-btn active" data-page="today" id="nav-today">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Hoje
+        </button>
+        <button class="nav-btn" data-page="history" id="nav-history">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Histórico
+        </button>
+        <button class="nav-btn" data-page="stats" id="nav-stats">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Estatísticas
+        </button>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-btn" id="theme-toggle" title="Alternar tema">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Pages -->
+    <main class="app-main">
+
+      <!-- TODAY PAGE -->
+      <div class="page active" id="page-today">
+        <!-- Clock Widget -->
+        <section class="clock-section">
+          <div class="clock-container">
+            <div class="clock-main">
+              <div class="clock-time" id="clock-time">00:00:00</div>
+              <div class="clock-date" id="clock-date">Carregando...</div>
+            </div>
+            <div class="clock-divider"></div>
+            <div class="clock-countdown">
+              <div class="countdown-label">Tempo restante hoje</div>
+              <div class="countdown-time" id="countdown-time">--:--:--</div>
+              <div class="countdown-bar-wrap">
+                <div class="countdown-bar" id="countdown-bar"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Daily Score + Quick Stats -->
+        <section class="quick-stats" id="quick-stats">
+          <div class="stat-card score-card">
+            <div class="score-ring" id="score-ring">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" class="ring-bg"/>
+                <circle cx="50" cy="50" r="42" class="ring-fill" id="score-ring-fill" stroke-dasharray="0 264"/>
+              </svg>
+              <div class="score-center">
+                <span class="score-value" id="score-value">--</span>
+                <span class="score-label">Score</span>
+              </div>
+            </div>
+            <div class="score-info">
+              <div class="score-title">Score de Disciplina</div>
+              <div class="score-desc" id="score-desc">Complete suas tarefas para calcular</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon streak">🔥</div>
+            <div class="stat-info">
+              <div class="stat-value" id="streak-value">0</div>
+              <div class="stat-label">Sequência atual</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon done">✅</div>
+            <div class="stat-info">
+              <div class="stat-value" id="done-today">0/0</div>
+              <div class="stat-label">Concluídas hoje</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon rate">📊</div>
+            <div class="stat-info">
+              <div class="stat-value" id="rate-today">0%</div>
+              <div class="stat-label">Taxa de conclusão</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Task Board -->
+        <section class="task-section">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h1 class="section-title">Tarefas de Hoje</h1>
+              <span class="day-lock-badge" id="day-lock-badge" style="display:none">🔒 Dia encerrado</span>
+            </div>
+            <div class="task-actions">
+              <div class="filter-wrap">
+                <select class="filter-select" id="filter-category">
+                  <option value="">Todas as categorias</option>
+                </select>
+                <select class="filter-select" id="filter-priority">
+                  <option value="">Todas as prioridades</option>
+                  <option value="critical">Crítica</option>
+                  <option value="high">Alta</option>
+                  <option value="medium">Média</option>
+                  <option value="low">Baixa</option>
+                </select>
+              </div>
+              <button class="btn-secondary" id="load-templates-btn" title="Carregar tarefas dos modelos salvos">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Carregar modelos
+              </button>
+              <button class="btn-secondary" id="manage-templates-btn" title="Gerenciar modelos salvos" style="padding: 8px 10px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              </button>
+              <button class="btn-primary" id="add-task-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Nova Tarefa
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-section">
+            <div class="progress-bar-wrap">
+              <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <span class="progress-text" id="progress-text">0% concluído</span>
+          </div>
+
+          <!-- Task List -->
+          <div class="task-list" id="task-list">
+            <div class="empty-state" id="empty-state">
+              <div class="empty-icon">📋</div>
+              <div class="empty-title">Nenhuma tarefa para hoje</div>
+              <div class="empty-desc">Clique em "Nova Tarefa" para começar sua rotina</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- HISTORY PAGE -->
+      <div class="page" id="page-history">
+        <div class="page-header">
+          <h1 class="page-title">Histórico</h1>
+          <p class="page-subtitle">Registro imutável de todos os seus dias</p>
+        </div>
+        <div class="history-list" id="history-list">
+          <div class="empty-state">
+            <div class="empty-icon">📅</div>
+            <div class="empty-title">Nenhum histórico ainda</div>
+            <div class="empty-desc">Complete ao menos um dia para ver o histórico</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS PAGE -->
+      <div class="page" id="page-stats">
+        <div class="page-header">
+          <h1 class="page-title">Estatísticas</h1>
+          <p class="page-subtitle">Análise detalhada da sua produtividade</p>
+        </div>
+
+        <!-- Stats Cards Row -->
+        <div class="stats-grid" id="stats-grid">
+          <div class="stats-card">
+            <div class="stats-card-icon">🏆</div>
+            <div class="stats-card-value" id="stat-total">0</div>
+            <div class="stats-card-label">Total concluídas</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon">🔥</div>
+            <div class="stats-card-value" id="stat-best-streak">0</div>
+            <div class="stats-card-label">Maior sequência</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon">📅</div>
+            <div class="stats-card-value" id="stat-week-rate">0%</div>
+            <div class="stats-card-label">Taxa semanal</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon">📈</div>
+            <div class="stats-card-value" id="stat-month-rate">0%</div>
+            <div class="stats-card-label">Taxa mensal</div>
+          </div>
+        </div>
+
+        <!-- Weekly Chart -->
+        <div class="chart-section">
+          <div class="chart-header">
+            <h2 class="chart-title">Últimos 7 dias</h2>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="weekly-chart" width="800" height="200"></canvas>
+          </div>
+        </div>
+
+        <!-- GitHub Heatmap -->
+        <div class="chart-section">
+          <div class="chart-header">
+            <h2 class="chart-title">Calendário de Produtividade</h2>
+            <div class="heatmap-legend">
+              <span>Menos</span>
+              <div class="legend-box" style="background: var(--heatmap-0)"></div>
+              <div class="legend-box" style="background: var(--heatmap-1)"></div>
+              <div class="legend-box" style="background: var(--heatmap-2)"></div>
+              <div class="legend-box" style="background: var(--heatmap-3)"></div>
+              <div class="legend-box" style="background: var(--heatmap-4)"></div>
+              <span>Mais</span>
+            </div>
+          </div>
+          <div class="heatmap-container" id="heatmap-container"></div>
+        </div>
+
+        <!-- Category Stats -->
+        <div class="chart-section">
+          <div class="chart-header">
+            <h2 class="chart-title">Desempenho por Categoria</h2>
+          </div>
+          <div class="category-stats" id="category-stats">
+            <div class="empty-state">
+              <div class="empty-icon">📊</div>
+              <div class="empty-title">Sem dados ainda</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- Task Modal -->
+  <div class="modal-overlay" id="task-modal-overlay">
+    <div class="modal" id="task-modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="task-modal-title">Nova Tarefa</h2>
+        <button class="modal-close" id="task-modal-close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nome da Tarefa *</label>
+          <input type="text" class="form-input" id="task-name" placeholder="Ex: Meditação matinal" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Categoria *</label>
+            <div class="input-with-action">
+              <input type="text" class="form-input" id="task-category" placeholder="Ex: Saúde, Estudos..." list="category-suggestions" />
+              <datalist id="category-suggestions"></datalist>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Prioridade *</label>
+            <select class="form-input" id="task-priority">
+              <option value="low">🟢 Baixa</option>
+              <option value="medium" selected>🟡 Média</option>
+              <option value="high">🟠 Alta</option>
+              <option value="critical">🔴 Crítica</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descrição (opcional)</label>
+          <textarea class="form-input form-textarea" id="task-description" placeholder="Detalhes adicionais sobre esta tarefa..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Aplicar a</label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="task-apply" value="today" checked id="apply-today" />
+              <span>Apenas hoje</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="task-apply" value="template" id="apply-template" />
+              <span>Todo dia (salvar como modelo)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="task-modal-cancel">Cancelar</button>
+        <button class="btn-primary" id="task-modal-save">Salvar Tarefa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Modal -->
+  <div class="modal-overlay" id="review-modal-overlay">
+    <div class="modal modal-review" id="review-modal">
+      <div class="review-header">
+        <div class="review-emoji" id="review-emoji">🎯</div>
+        <h2 class="review-title">Review do dia anterior</h2>
+        <div class="review-date" id="review-date"></div>
+      </div>
+      <div class="review-body">
+        <div class="review-score-wrap">
+          <div class="review-score-circle">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" class="ring-bg"/>
+              <circle cx="60" cy="60" r="52" class="ring-fill review-ring" id="review-ring-fill" stroke-dasharray="0 327"/>
+            </svg>
+            <div class="review-score-center">
+              <span class="review-score-value" id="review-score-val">--</span>
+              <span class="review-score-lbl">Score</span>
+            </div>
+          </div>
+          <div class="review-stats-col">
+            <div class="review-stat">
+              <span class="review-stat-icon">✅</span>
+              <span class="review-stat-label">Concluídas:</span>
+              <span class="review-stat-value" id="review-done">--</span>
+            </div>
+            <div class="review-stat">
+              <span class="review-stat-icon">❌</span>
+              <span class="review-stat-label">Não feitas:</span>
+              <span class="review-stat-value" id="review-not-done">--</span>
+            </div>
+            <div class="review-stat">
+              <span class="review-stat-icon">📊</span>
+              <span class="review-stat-label">Conclusão:</span>
+              <span class="review-stat-value" id="review-rate">--</span>
+            </div>
+            <div class="review-stat">
+              <span class="review-stat-icon">📅</span>
+              <span class="review-stat-label">vs. 7 dias:</span>
+              <span class="review-stat-value" id="review-vs7">--</span>
+            </div>
+          </div>
+        </div>
+        <div class="review-categories">
+          <div class="review-cat best">
+            <span class="cat-label">🌟 Melhor categoria</span>
+            <span class="cat-value" id="review-best-cat">--</span>
+          </div>
+          <div class="review-cat worst">
+            <span class="cat-label">⚠️ Categoria mais fraca</span>
+            <span class="cat-value" id="review-worst-cat">--</span>
+          </div>
+        </div>
+        <div class="review-message" id="review-message">
+          <div class="review-msg-icon">💬</div>
+          <div class="review-msg-text" id="review-msg-text"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" id="review-modal-close">Entendido! Vamos lá 💪</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Template Manager Modal -->
+  <div class="modal-overlay" id="template-modal-overlay">
+    <div class="modal" id="template-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Gerenciar Modelos</h2>
+        <button class="modal-close" id="template-modal-close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 8px 24px 20px; gap: 0">
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px; line-height:1.5">
+          Estes modelos são carregados automaticamente no começo de cada dia.
+          Você pode excluir os que não deseja mais usar.
+        </p>
+        <div id="template-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" id="template-modal-close-btn" onclick="document.getElementById('template-modal-overlay').classList.remove('open'); document.body.style.overflow=''">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-overlay" id="confirm-modal-overlay">
+    <div class="modal modal-sm" id="confirm-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Excluir tarefa?</h2>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-secondary); line-height: 1.6;">Esta ação removerá a tarefa permanentemente. Tem certeza?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="confirm-cancel">Cancelar</button>
+        <button class="btn-danger" id="confirm-delete">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
